@@ -1,0 +1,108 @@
+/* src/index.css  — remplace tout le contenu existant */
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap');
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    /* Palette Seekayen */
+    --prussian: #023047;
+    --teal: #219EBC;
+    --sky: #BECAE6;
+    --yellow: #FFB703;
+    --orange: #FB8500;
+
+    /* Neutrals */
+    --bg: #F0F7FA;
+    --card: #FFFFFF;
+    --border: #DDE9F0;
+    --muted: #4A6274;
+    --faint: #8EAABB;
+
+    /* Fonts */
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+
+    /* Radius */
+    --r-sm: 8px;
+    --r-md: 12px;
+    --r-lg: 16px;
+    --r-xl: 20px;
+
+    /* Shadows */
+    --shadow-sm: 0 1px 4px rgba(2, 48, 71, .07);
+    --shadow-md: 0 4px 16px rgba(2, 48, 71, .10);
+    --shadow-lg: 0 10px 36px rgba(2, 48, 71, .13);
+}
+
+html {
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--prussian);
+    line-height: 1.6;
+}
+
+/* Helpers */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-family: var(--font-display);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+button {
+    font-family: var(--font-body);
+    cursor: pointer;
+}
+
+img {
+    display: block;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #C8DDE8;
+    border-radius: 99px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--teal);
+}
+
+/* Spin animation (used in loading spinners) */
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Keep seekayen.css sk-* classes working for Admin / BoutiqueDashboard */
+@import './styles/seekayen.css';
