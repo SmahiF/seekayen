@@ -3,6 +3,8 @@ import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { useNavigate } from 'react-router-dom'
 import '../styles/seekayen.css'
+import ImportCSVIntelligent from '../components/ImportCSVIntelligent';
+
 
 const NAV = [
   { id: 'dashboard', icon: '📊', label: 'Tableau de bord' },
@@ -467,15 +469,15 @@ export default function BoutiqueDashboard() {
                           <td>
                             {editingProduct?.id === p.id
                               ? <div style={{ display: 'flex', gap: 6 }}>
-                                  <button onClick={handleUpdateProduct} disabled={uploadingImage} className="sk-btn sk-btn-sm sk-btn-success">
-                                    {uploadingImage ? '⏳' : 'Sauver'}
-                                  </button>
-                                  <button onClick={() => { setEditingProduct(null); setEditImageFile(null); setEditImagePreview(null) }} className="sk-btn sk-btn-sm sk-btn-ghost">Annuler</button>
-                                </div>
+                                <button onClick={handleUpdateProduct} disabled={uploadingImage} className="sk-btn sk-btn-sm sk-btn-success">
+                                  {uploadingImage ? '⏳' : 'Sauver'}
+                                </button>
+                                <button onClick={() => { setEditingProduct(null); setEditImageFile(null); setEditImagePreview(null) }} className="sk-btn sk-btn-sm sk-btn-ghost">Annuler</button>
+                              </div>
                               : <div style={{ display: 'flex', gap: 6 }}>
-                                  <button onClick={() => { setEditingProduct({ ...p }); setEditImagePreview(null) }} className="sk-btn sk-btn-sm sk-btn-outline">Modifier</button>
-                                  <button onClick={() => handleDeleteProduct(p.id)} className="sk-btn sk-btn-sm sk-btn-danger">Suppr.</button>
-                                </div>
+                                <button onClick={() => { setEditingProduct({ ...p }); setEditImagePreview(null) }} className="sk-btn sk-btn-sm sk-btn-outline">Modifier</button>
+                                <button onClick={() => handleDeleteProduct(p.id)} className="sk-btn sk-btn-sm sk-btn-danger">Suppr.</button>
+                              </div>
                             }
                           </td>
                         </tr>
@@ -545,51 +547,16 @@ export default function BoutiqueDashboard() {
             </div>
           )}
 
-          {/* ── CSV ── */}
+
+
           {activeTab === 'csv' && (
-            <div>
-              <div className="sk-page-header"><h1>Import CSV</h1><p>Importez votre catalogue complet</p></div>
-
-              <div className="sk-card" style={{ marginBottom: 16 }}>
-                <div className="sk-card-header"><h3>Format attendu</h3></div>
-                <div className="sk-card-body">
-                  <p style={{ fontSize: 13, color: 'var(--sk-muted)', marginBottom: 8 }}>
-                    Colonnes requises : <code style={{ background: 'var(--sk-surface)', padding: '2px 6px', borderRadius: 4 }}>nom</code> et <code style={{ background: 'var(--sk-surface)', padding: '2px 6px', borderRadius: 4 }}>prix</code>
-                  </p>
-                  <p style={{ fontSize: 13, color: 'var(--sk-muted)' }}>
-                    Colonne optionnelle pour les photos : <code style={{ background: 'var(--sk-surface)', padding: '2px 6px', borderRadius: 4 }}>image_url</code> (URL publique de l'image)
-                  </p>
-                </div>
-              </div>
-
-              <div className="sk-card" style={{ marginBottom: 16 }}>
-                <div className="sk-card-body">
-                  <label style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, border: '2px dashed var(--sk-border)', borderRadius: 10, padding: '32px', cursor: 'pointer', color: 'var(--sk-muted)' }}>
-                    <span style={{ fontSize: 32 }}>📂</span>
-                    <span style={{ fontSize: 13, fontWeight: 500 }}>Choisir un fichier CSV</span>
-                    <input type="file" accept=".csv" onChange={handleCsvUpload} style={{ display: 'none' }} />
-                  </label>
-                </div>
-              </div>
-
-              {showCsvPreview && (
-                <div className="sk-card">
-                  <div className="sk-card-header"><h3>Prévisualisation (10 premières lignes)</h3></div>
-                  <div className="sk-card-body">
-                    <div className="sk-table-wrap" style={{ marginBottom: 16 }}>
-                      <table className="sk-table">
-                        <thead><tr>{csvPreview[0] && Object.keys(csvPreview[0]).map(h => <th key={h}>{h}</th>)}</tr></thead>
-                        <tbody>{csvPreview.map((row, i) => <tr key={i}>{Object.values(row).map((cell, j) => <td key={j}>{cell}</td>)}</tr>)}</tbody>
-                      </table>
-                    </div>
-                    <div className="sk-alert sk-alert-warning">⚠ Cette action remplacera tous vos produits actuels</div>
-                    <button onClick={handleCsvImport} disabled={importing} className="sk-btn sk-btn-teal sk-btn-lg">
-                      {importing ? '⏳ Import en cours...' : '✅ Importer'}
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
+            <ImportCSVIntelligent
+              boutiqueId={boutique.id}
+              surSucces={(resultat) => {
+                loadBoutiqueData(session.user.id); // Rafraîchir les produits
+                alert(`✅ ${resultat.nombreValides} produits importés !`);
+              }}
+            />
           )}
 
         </div>

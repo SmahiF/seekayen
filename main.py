@@ -98,7 +98,7 @@ async def search_by_image(file: UploadFile = File(...)):
         image = Image.open(io.BytesIO(image_content)).convert("RGB")
 
         # Générer description avec BLIP local
-        inputs = blip_processor(image, return_tensors="pt")
+        inputs = blip_processor(image, return_tensors="pt", padding=True, truncation=True)
         output = blip_model.generate(**inputs, max_new_tokens=50)
         extracted_text = blip_processor.decode(output[0], skip_special_tokens=True)
 
