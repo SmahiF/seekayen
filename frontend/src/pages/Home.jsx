@@ -2,6 +2,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import ProductCard from '../components/ProductCard';
 import Navbar from '../components/Navbar';
+import { useGeolocation, GEOLOCATION_STATUS } from '../hooks/useGeolocation';
+import { enrichirAvecDistance } from '../lib/geo';
 
 const API_URL = 'http://localhost:8000';
 
@@ -257,6 +259,11 @@ export default function Home() {
     const [search, setSearch]     = useState('');
     const [focused, setFocused]   = useState(false);
     const timerRef = useRef(null);
+    // ── GÉOLOCALISATION ──────────────────────────────────────────────────────
+    const { status: geoStatus, position: userPos, error: geoError, retry: retryGeo } = useGeolocation();
+
+    // Résultats enrichis avec distance et triés
+    const produitsAvecDistance = enrichirAvecDistance(produits, userPos);
 
     const fetchProducts = useCallback(async (q, w) => {
         setLoading(true);
@@ -359,7 +366,53 @@ export default function Home() {
                                 {WILAYAS.map(w => <option key={w} value={w}>{w}</option>)}
                             </select>
                         </div>
+                        {/* ── BANNIÈRE GÉOLOCALISATION ── */}
+                        {geoStatus === GEOLOCATION_STATUS.LOADING && (
+                            <div style={{
+                                display: 'flex', alignItems: 'center', gap: 8,
+                                background: '#EFF8FF', border: '1px solid #BAE6FD',
+                                borderRadius: 10, padding: '10px 14px', marginBottom: 16,
+                                fontSize: 13, color: '#0369A1', fontWeight: 500,
+                            }}>
+                                <span style={{ animation: 'spin 1s linear infinite', display: 'inline-block' }}>⏳</span>
+                                Récupération de votre position pour trier par distance…
+                            </div>
+                        )}
 
+                        {geoStatus === GEOLOCATION_STATUS.SUCCESS && (
+                            <div style={{
+                                display: 'flex', alignItems: 'center', gap: 8,
+                                background: '#F0FDF4', border: '1px solid #BBF7D0',
+                                borderRadius: 10, padding: '10px 14px', marginBottom: 16,
+                                fontSize: 13, color: '#166534', fontWeight: 500,
+                            }}>
+                                ✅ Résultats triés par distance depuis votre position
+                            </div>
+                        )}
+
+                        {(geoStatus === GEOLOCATION_STATUS.DENIED || geoStatus === GEOLOCATION_STATUS.UNAVAILABLE) && (
+                            <div style={{
+                                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                                gap: 8, background: '#FEFCE8', border: '1px solid #FEF08A',
+                                borderRadius: 10, padding: '10px 14px', marginBottom: 16,
+                                fontSize: 13, color: '#713F12', fontWeight: 500, flexWrap: 'wrap',
+                            }}>
+                                <span>⚠ {geoError}</span>
+                                {geoStatus === GEOLOCATION_STATUS.DENIED && (
+                                    <button
+                                        onClick={retryGeo}
+                                        style={{
+                                            background: 'none', border: '1.5px solid #D97706',
+                                            borderRadius: 8, padding: '4px 12px', fontSize: 12,
+                                            color: '#D97706', fontWeight: 700, cursor: 'pointer',
+                                            fontFamily: "'DM Sans', sans-serif",
+                                        }}
+                                    >
+                                        🔄 Réessayer
+                                    </button>
+                                )}
+                            </div>
+                        )}
                         {loading ? (
                             <div className="hskgrid">
                                 {[...Array(8)].map((_,i) => (
@@ -382,7 +435,8 @@ export default function Home() {
                             </div>
                         ) : (
                             <div className="hgrid">
-                                {produits.map(p => <ProductCard key={p.id} product={p} />)}
+                                        {produitsAvecDistance.map(p => <ProductCard key={p.id} product={p} />)}
+
                             </div>
                         )}
                     </section>
